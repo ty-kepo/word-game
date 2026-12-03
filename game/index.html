@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Reactor — chain words, obey the flux</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Title + how-to-play: the rules, controls and twist, on screen. -->
+  <section id="screen-title" class="screen">
+    <header class="masthead">
+      <div class="core-mark" aria-hidden="true"><span class="core-dot"></span></div>
+      <h1>WORD REACTOR</h1>
+      <p class="tagline">Chain words. Obey the flux. Don&rsquo;t let the reactor cool.</p>
+    </header>
+
+    <div class="howto panel">
+      <h2>How to play</h2>
+      <ol class="rules-list">
+        <li><strong>Chain it.</strong> Every word must start with the last letter of the word before it.</li>
+        <li><strong>Obey the flux.</strong> A flux rule hangs over each step &mdash; &ldquo;contains a double letter&rdquo;, &ldquo;no letter E&rdquo;, &ldquo;7 letters or more&rdquo; &mdash; and it <em>changes after every accepted word</em>. Your word must satisfy the rule on screen.</li>
+        <li><strong>Beat the clock.</strong> Each word has a countdown. Let it empty and you lose a coolant cell; lose all three and the reactor cools for good.</li>
+      </ol>
+      <div class="example" aria-label="Example chain">
+        <span class="ex-word seed">CAT</span>
+        <span class="ex-arrow">&rarr;</span>
+        <span class="ex-word">TIGER</span>
+        <span class="ex-arrow">&rarr;</span>
+        <span class="ex-word">RABBIT</span>
+        <span class="ex-arrow">&rarr;</span>
+        <span class="ex-word">TREE</span>
+        <p class="example-note">TIGER obeys &ldquo;5 letters or more&rdquo;, RABBIT obeys &ldquo;contains a double letter&rdquo;, TREE obeys &ldquo;ends with a vowel&rdquo; &mdash; and each starts where the last word ended.</p>
+      </div>
+      <p class="controls"><strong>Controls:</strong> type a word, press <kbd>Enter</kbd> or click <strong>SUBMIT</strong>. The five chips under the box check your word live. Stuck? Click <strong>HINT</strong> (&minus;30 pts). Longer words, harder rules and fast answers score more; a streak of accepted words builds your combo multiplier.</p>
+      <button id="btn-start" class="btn btn-big" type="button">START THE REACTOR</button>
+      <p class="dict-note">Dictionary: <span id="dict-size">2,700</span> common English words &middot; keyboard + mouse &middot; works offline</p>
+    </div>
+  </section>
+
+  <!-- Play screen. -->
+  <section id="screen-play" class="screen hidden">
+    <header class="hud">
+      <div class="hud-stat"><span class="hud-label">SCORE</span><span id="hud-score" class="hud-value">0</span></div>
+      <div class="hud-stat"><span class="hud-label">COMBO</span><span id="hud-combo" class="hud-value">&times;1.0</span></div>
+      <div class="hud-heat">
+        <span class="hud-label">HEAT</span>
+        <div class="heat-track"><div id="heat-fill"></div></div>
+      </div>
+      <div class="hud-stat"><span class="hud-label">COOLANT</span><span id="hud-lives" class="hud-value lives"></span></div>
+      <button id="btn-mute" class="btn btn-small" type="button" aria-label="Toggle sound">SOUND ON</button>
+    </header>
+
+    <div id="rule-banner" class="rule-banner">
+      <span class="rule-kicker">FLUX RULE</span>
+      <span id="rule-label">—</span>
+      <span id="rule-bonus" class="rule-bonus"></span>
+    </div>
+
+    <div class="timer-track"><div id="timer-fill"></div><span id="timer-text"></span></div>
+
+    <div id="chain" class="chain" aria-label="Word chain so far"></div>
+
+    <p class="prompt">Next word starts with <span id="required-letter" class="required-letter">?</span> <span id="min-length" class="min-length"></span></p>
+
+    <div class="entry-row">
+      <input id="word-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14" aria-label="Type your word">
+      <button id="btn-submit" class="btn" type="button">SUBMIT</button>
+      <button id="btn-hint" class="btn btn-ghost" type="button">HINT &minus;30</button>
+    </div>
+
+    <div id="chips" class="chips" aria-live="polite">
+      <span class="chip" id="chip-starts">Starts right</span>
+      <span class="chip" id="chip-length">Long enough</span>
+      <span class="chip" id="chip-rule">Obeys flux</span>
+      <span class="chip" id="chip-dictionary">In dictionary</span>
+      <span class="chip" id="chip-fresh">Not used yet</span>
+    </div>
+
+    <p id="message" class="message" role="status"></p>
+    <div id="points-pop" class="points-pop" aria-hidden="true"></div>
+  </section>
+
+  <!-- Game over. -->
+  <section id="screen-over" class="screen hidden">
+    <header class="masthead">
+      <h1 class="over-title">REACTOR COOLED</h1>
+      <p class="tagline">The chain held as long as it could. Here is the run:</p>
+    </header>
+    <div class="panel over-panel">
+      <div class="over-score"><span class="hud-label">FINAL SCORE</span><span id="over-score" class="over-score-value">0</span></div>
+      <div class="over-stats">
+        <div><span class="hud-label">WORDS CHAINED</span><span id="over-chain" class="over-stat-value">0</span></div>
+        <div><span class="hud-label">BEST STREAK</span><span id="over-streak" class="over-stat-value">0</span></div>
+        <div><span class="hud-label">BEST WORD</span><span id="over-best" class="over-stat-value">—</span></div>
+        <div><span class="hud-label">HINTS USED</span><span id="over-hints" class="over-stat-value">0</span></div>
+      </div>
+      <p class="over-chain-label">YOUR CHAIN</p>
+      <div id="over-chain-words" class="chain chain-over"></div>
+      <button id="btn-again" class="btn btn-big" type="button">PLAY AGAIN</button>
+    </div>
+  </section>
+
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
